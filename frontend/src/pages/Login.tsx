@@ -32,9 +32,11 @@ export function Login() {
   return <div className="narrow login-page">
     <BackLink />
     <section className="form-card">
-      <span className="section-icon"><LockKeyhole size={24} aria-hidden="true" /></span>
-      <h1>Xodimlar uchun kirish</h1>
-      <p className="lede">Tashkilotingiz bergan login va paroldan foydalaning.</p>
+      <div className="form-intro">
+        <span className="section-icon"><LockKeyhole size={24} aria-hidden="true" /></span>
+        <h1>Xodimlar uchun kirish</h1>
+        <p className="lede">Tashkilotingiz bergan login va paroldan foydalaning.</p>
+      </div>
       <form className="form-stack" onSubmit={signIn}>
         <label>Login<input name="userName" autoComplete="username" maxLength={64} required /></label>
         <label htmlFor="staff-password">Parol</label>

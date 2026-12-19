@@ -6,7 +6,7 @@ import type { Status } from '../lib/types'
 
 export function Brand({ staff = false }: { staff?: boolean }) {
   return <Link className="brand" to={staff ? '/staff/dashboard' : '/'} aria-label="XalqOvozi bosh sahifa">
-    <span className="brand-mark"><AudioLines aria-hidden="true" size={24} strokeWidth={2.4} /></span>
+    <img alt="" width="44" height="44" src="/mark.svg" />
     <span>Xalq<span className="brand-accent">Ovozi</span></span>
   </Link>
 }

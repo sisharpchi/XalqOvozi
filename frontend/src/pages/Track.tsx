@@ -34,9 +34,11 @@ export function Track() {
   return <div className="narrow public-flow">
     <BackLink />
     <section className="form-card">
-      <span className="section-icon"><Search size={23} aria-hidden="true" /></span>
-      <h1>Murojaat holatini tekshirish</h1>
-      <p className="lede">Qabul tasdig‘idagi murojaat raqami va maxfiy kodni kiriting.</p>
+      <div className="form-intro">
+        <span className="section-icon"><Search size={23} aria-hidden="true" /></span>
+        <h1>Murojaat holatini tekshirish</h1>
+        <p className="lede">Qabul tasdig‘idagi murojaat raqami va maxfiy kodni kiriting.</p>
+      </div>
       <form className="form-stack" onSubmit={track}>
         <label>Murojaat raqami<input value={reference} onChange={(e) => setReference(e.target.value)}
           placeholder="MR-2026-000001" autoComplete="off" spellCheck={false} maxLength={32} required /></label>

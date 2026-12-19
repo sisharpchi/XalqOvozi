@@ -79,44 +79,50 @@ export default function Staff() {
     ? <div className="narrow"><Feedback>{errorText(session.error)} <button className="inline-button" onClick={() => void session.refetch()}>Qayta yuklash</button></Feedback></div>
     : <Loading />
 
-  return <div className="staff-shell">
+  return <div className="staff-shell" onKeyDown={event => {
+    if (open && event.key === 'Escape') {
+      setMenuAt(undefined)
+      document.querySelector<HTMLButtonElement>('.staff-menu')?.focus()
+    }
+  }}>
     <a className="skip-link" href="#main-content">Asosiy mazmunga o‘tish</a>
     <header className="staff-header">
-      <Brand staff />
-      <div className="staff-header-middle"><strong>{staff.organizationName ?? 'XalqOvozi boshqaruvi'}</strong><span>{roles[staff.role]}</span></div>
-      <div className="staff-profile">
-        <span>{staff.fullName}</span>
-        <button className="button secondary staff-signout" type="button" disabled={signingOut} onClick={() => void logout()}>
-          <LogOut size={18} aria-hidden="true" /> <span>Chiqish</span>
+      <div className="site-width staff-bar">
+        <Brand staff />
+        <button className="button secondary staff-menu" type="button" aria-expanded={open} aria-controls="staff-navigation"
+          onClick={() => setMenuAt(open ? undefined : location.pathname)}>
+          {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />} Menyu
         </button>
-      </div>
-      <button className="button secondary staff-menu" type="button" aria-expanded={open} aria-controls="staff-navigation"
-        onClick={() => setMenuAt(open ? undefined : location.pathname)}>
-        {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />} Menyu
-      </button>
-    </header>
-    <div className="staff-layout">
-      <aside className={`staff-sidebar ${open ? 'menu-open' : ''}`}>
-        <nav aria-label="Xodimlar menyusi" id="staff-navigation">
+        <nav aria-label="Xodimlar menyusi" id="staff-navigation" className={open ? 'menu-open' : ''}>
           <NavLink to="/staff/dashboard" onClick={() => setMenuAt(undefined)}><LayoutDashboard size={19} aria-hidden="true" /> Umumiy ko‘rinish</NavLink>
           <NavLink to="/staff/appeals" onClick={() => setMenuAt(undefined)}><ClipboardList size={19} aria-hidden="true" /> Murojaatlar</NavLink>
           {staff.canManageOrganizations && <NavLink to="/staff/organizations" onClick={() => setMenuAt(undefined)}><Building2 size={19} aria-hidden="true" /> Tashkilotlar</NavLink>}
           {staff.canManageUsers && <NavLink to="/staff/users" onClick={() => setMenuAt(undefined)}><Users size={19} aria-hidden="true" /> Xodimlar</NavLink>}
           <button type="button" className="mobile-signout" disabled={signingOut} onClick={() => void logout()}><LogOut size={19} aria-hidden="true" /> Chiqish</button>
         </nav>
-      </aside>
-      <main id="main-content" className="staff-main" tabIndex={-1}>
-        {error && <Feedback>{error}</Feedback>}
-        <Routes>
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" element={<Dashboard canTriage={staff.isSupervisor || staff.isGlobal} />} />
-          <Route path="appeals" element={<AppealList />} />
-          <Route path="appeals/:id" element={<AppealDetail />} />
-          <Route path="organizations" element={staff.canManageOrganizations ? <Organizations /> : <Empty title="Ruxsat yo‘q" />} />
-          <Route path="users" element={staff.canManageUsers ? <UsersPage staff={staff} /> : <Empty title="Ruxsat yo‘q" />} />
-          <Route path="*" element={<Empty title="Sahifa topilmadi" />} />
-        </Routes>
-      </main>
-    </div>
+        <div className="staff-profile">
+          <span className="avatar" aria-hidden="true">{staff.fullName.charAt(0)}</span>
+          <div><strong>{staff.fullName}</strong>
+            <p>{roles[staff.role]}</p>
+            <p>{staff.organizationName ?? 'XalqOvozi boshqaruvi'}</p>
+          </div>
+          <button className="staff-signout" type="button" title="Chiqish" aria-label="Chiqish" disabled={signingOut} onClick={() => void logout()}>
+            <LogOut size={20} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main-content" className="site-width staff-main" tabIndex={-1}>
+      {error && <Feedback>{error}</Feedback>}
+      <Routes>
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<Dashboard staff={staff} />} />
+        <Route path="appeals" element={<AppealList />} />
+        <Route path="appeals/:id" element={<AppealDetail />} />
+        <Route path="organizations" element={staff.canManageOrganizations ? <Organizations /> : <Empty title="Ruxsat yo‘q" />} />
+        <Route path="users" element={staff.canManageUsers ? <UsersPage staff={staff} /> : <Empty title="Ruxsat yo‘q" />} />
+        <Route path="*" element={<Empty title="Sahifa topilmadi" />} />
+      </Routes>
+    </main>
   </div>
 }

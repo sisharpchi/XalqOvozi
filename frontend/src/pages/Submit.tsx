@@ -145,83 +145,85 @@ export function Submit() {
     </section>
   </div>
 
-  return <div className="narrow public-flow">
+  return <div className="narrow public-flow submission">
     {!busy && !isRecording && <BackLink />}
-    <nav aria-label="Murojaat bosqichlari" className="steps">
-      <ol>{steps.map((label, index) => <li aria-current={step === index ? 'step' : undefined}
-        className={step >= index ? 'step-active' : ''} key={label}>
-        <span className="step-number">{index < step ? <Check size={15} aria-hidden="true" /> : index + 1}</span><span>{label}</span>
-      </li>)}</ol>
-    </nav>
-    <section className="form-card">
-      {step === 0 && <>
-        <h1 ref={heading} tabIndex={-1}>Murojaat yuborish</h1>
-        <p className="lede">Avval aloqa ma’lumotlaringizni kiriting.</p>
-        <form className="form-stack" noValidate onSubmit={advance}>
-          <label htmlFor="fullName">Ism va familiyangiz</label>
-          <input id="fullName" maxLength={120} required autoComplete="off" value={draft.fullName}
-            aria-invalid={Boolean(fields.fullName)} aria-describedby={fields.fullName ? 'name-error' : undefined}
-            onChange={(event) => edit('fullName', event.target.value)} />
-          {fields.fullName && <p id="name-error" className="field-error" role="alert">{fields.fullName}</p>}
-          <label htmlFor="phone">Telefon raqamingiz</label>
-          <input type="tel" inputMode="tel" id="phone" maxLength={40} required autoComplete="off" value={draft.phone}
-            aria-invalid={Boolean(fields.phone)} aria-describedby={fields.phone ? 'phone-error' : undefined}
-            onChange={(event) => edit('phone', event.target.value)} />
-          {fields.phone && <p id="phone-error" className="field-error" role="alert">{fields.phone}</p>}
-          <label htmlFor="organizationId">Qaysi tashkilotga?</label>
-          <select id="organizationId" value={draft.organizationId} onChange={(event) => edit('organizationId', event.target.value)}>
-            <option value="">{triage}</option>
-            {recipients.data?.map((org) => <option value={org.id} key={org.id}>{org.name}</option>)}
-          </select>
-          {fields.organizationId && <p className="field-error" role="alert">{fields.organizationId}</p>}
-          {recipients.isPending && <Loading label="Tashkilotlar yuklanmoqda…" />}
-          {recipients.isError && <Feedback>{errorText(recipients.error)} <button className="inline-button" type="button" onClick={() => void recipients.refetch()}>Qayta yuklash</button></Feedback>}
-          <p className="hint">Qaysi tashkilot vakolatli ekaniga ishonchingiz komil bo‘lmasa, murojaatni hokimlik tekshirishi uchun qoldiring.</p>
-          <button className="button primary full">Davom etish <ArrowRight size={20} aria-hidden="true" /></button>
-        </form>
-      </>}
+    <div className="wizard">
+      <nav aria-label="Murojaat bosqichlari" className="steps">
+        <ol>{steps.map((label, index) => <li aria-current={step === index ? 'step' : undefined}
+          className={step >= index ? 'step-active' : ''} key={label}>
+          <span className="step-number">{index < step ? <Check size={15} aria-hidden="true" /> : index + 1}</span><span>{label}</span>
+        </li>)}</ol>
+      </nav>
+      <section className="form-card">
+        {step === 0 && <>
+          <h1 ref={heading} tabIndex={-1}>Murojaat yuborish</h1>
+          <p className="lede">Avval aloqa ma’lumotlaringizni kiriting.</p>
+          <form className="form-stack" noValidate onSubmit={advance}>
+            <label htmlFor="fullName">Ism va familiyangiz</label>
+            <input id="fullName" maxLength={120} required autoComplete="off" value={draft.fullName}
+              aria-invalid={Boolean(fields.fullName)} aria-describedby={fields.fullName ? 'name-error' : undefined}
+              onChange={(event) => edit('fullName', event.target.value)} />
+            {fields.fullName && <p id="name-error" className="field-error" role="alert">{fields.fullName}</p>}
+            <label htmlFor="phone">Telefon raqamingiz</label>
+            <input type="tel" inputMode="tel" id="phone" maxLength={40} required autoComplete="off" value={draft.phone}
+              aria-invalid={Boolean(fields.phone)} aria-describedby={fields.phone ? 'phone-error' : undefined}
+              onChange={(event) => edit('phone', event.target.value)} />
+            {fields.phone && <p id="phone-error" className="field-error" role="alert">{fields.phone}</p>}
+            <label htmlFor="organizationId">Qaysi tashkilotga?</label>
+            <select id="organizationId" value={draft.organizationId} onChange={(event) => edit('organizationId', event.target.value)}>
+              <option value="">{triage}</option>
+              {recipients.data?.map((org) => <option value={org.id} key={org.id}>{org.name}</option>)}
+            </select>
+            {fields.organizationId && <p className="field-error" role="alert">{fields.organizationId}</p>}
+            {recipients.isPending && <Loading label="Tashkilotlar yuklanmoqda…" />}
+            {recipients.isError && <Feedback>{errorText(recipients.error)} <button className="inline-button" type="button" onClick={() => void recipients.refetch()}>Qayta yuklash</button></Feedback>}
+            <p className="hint">Qaysi tashkilot vakolatli ekaniga ishonchingiz komil bo‘lmasa, murojaatni hokimlik tekshirishi uchun qoldiring.</p>
+            <button className="button primary full">Davom etish <ArrowRight size={20} aria-hidden="true" /></button>
+          </form>
+        </>}
 
-      {step === 1 && <>
-        <h1 ref={heading} tabIndex={-1}>Murojaatingizni yozing</h1>
-        <p className="lede">Muammoingizni, manzilini va qanday yordam kerakligini gapirib bering.</p>
-        <div className="form-stack">
-          <Recorder type={type} recording={recording} url={url} onType={(value) => { setType(value); changeRecording() }}
-            onRecording={changeRecording} onActive={setIsRecording} />
-          {!isRecording && <div className="button-row row-spread">
-            <button className="button text-button" type="button" onClick={() => setStep(0)}><ArrowLeft size={19} aria-hidden="true" /> Orqaga</button>
-            <button className="button primary" type="button" disabled={!recording} onClick={() => setStep(2)}>Tasdiqlashga o‘tish <ArrowRight size={19} aria-hidden="true" /></button>
-          </div>}
-        </div>
-      </>}
+        {step === 1 && <>
+          <h1 ref={heading} tabIndex={-1}>Murojaatingizni yozing</h1>
+          <p className="lede">Muammoingizni, manzilini va qanday yordam kerakligini gapirib bering.</p>
+          <div className="form-stack">
+            <Recorder type={type} recording={recording} url={url} onType={(value) => { setType(value); changeRecording() }}
+              onRecording={changeRecording} onActive={setIsRecording} />
+            {!isRecording && <div className="button-row row-spread">
+              <button className="button text-button" type="button" onClick={() => setStep(0)}><ArrowLeft size={19} aria-hidden="true" /> Orqaga</button>
+              <button className="button primary" type="button" disabled={!recording} onClick={() => setStep(2)}>Tasdiqlashga o‘tish <ArrowRight size={19} aria-hidden="true" /></button>
+            </div>}
+          </div>
+        </>}
 
-      {step === 2 && <>
-        <h1 ref={heading} tabIndex={-1}>Murojaatni tasdiqlang</h1>
-        <p className="lede">Yuborishdan oldin ma’lumot va yozuvni tekshiring.</p>
-        <dl className="review-details">
-          <div><dt>Ism va familiya</dt><dd>{draft.fullName}</dd></div>
-          <div><dt>Telefon</dt><dd>{draft.phone}</dd></div>
-          <div><dt>Qabul qiluvchi</dt><dd>{recipientName ?? pendingRecipient}</dd></div>
-        </dl>
-        <form onSubmit={submit} className="form-stack">
-          {url && <MediaPlayer type={type} src={url} label="Murojaat yozuvi" />}
-          <button className="button text-button" type="button" disabled={busy} onClick={() => setStep(1)}><ArrowLeft size={18} aria-hidden="true" /> Yozuvga qaytish</button>
-          <details className="privacy">
-            <summary><ShieldCheck size={19} aria-hidden="true" /> Maxfiylik shartlari</summary>
-            <p>Bu namoyish portali. Faqat to‘qima ism, telefon va yozuvdan foydalaning. Kiritilgan ma’lumotlar murojaatga javob tayyorlash uchun saqlanadi va vakolatli xodimlarga ko‘rinadi.</p>
-          </details>
-          <label className="check-label"><input type="checkbox" checked={accepted} disabled={busy}
-            onChange={(event) => setAccepted(event.target.checked)} required /> Maxfiylik shartlariga roziman</label>
-          {error && <Feedback>{error}</Feedback>}
-          {busy && <div className="upload-progress">
-            <progress value={progress} max={100} aria-label="Yuklash jarayoni" />
-            <span aria-live="polite">{progress === 100 ? 'Yuklandi. Server tasdig‘i kutilmoqda…' : 'Fayl yuborilmoqda…'}</span>
-            {progress !== 100 && <span aria-hidden="true">{progress}%</span>}
-          </div>}
-          <button className="button primary full" disabled={busy || !accepted}><Send size={19} aria-hidden="true" />
-            {busy ? 'Yuborilmoqda…' : error ? 'Qayta yuborish' : 'Murojaatni yuborish'}</button>
-        </form>
-      </>}
-      {warning && <Feedback>Faolsizlik sababli ma’lumotlar 15 soniyada tozalanadi. Davom etish uchun ekranga teging yoki tugma bosing.</Feedback>}
-    </section>
+        {step === 2 && <>
+          <h1 ref={heading} tabIndex={-1}>Murojaatni tasdiqlang</h1>
+          <p className="lede">Yuborishdan oldin ma’lumot va yozuvni tekshiring.</p>
+          <dl className="review-details">
+            <div><dt>Ism va familiya</dt><dd>{draft.fullName}</dd></div>
+            <div><dt>Telefon</dt><dd>{draft.phone}</dd></div>
+            <div><dt>Qabul qiluvchi</dt><dd>{recipientName ?? pendingRecipient}</dd></div>
+          </dl>
+          <form onSubmit={submit} className="form-stack">
+            {url && <MediaPlayer type={type} src={url} label="Murojaat yozuvi" />}
+            <button className="button text-button" type="button" disabled={busy} onClick={() => setStep(1)}><ArrowLeft size={18} aria-hidden="true" /> Yozuvga qaytish</button>
+            <details className="privacy">
+              <summary><ShieldCheck size={19} aria-hidden="true" /> Maxfiylik shartlari</summary>
+              <p>Bu namoyish portali. Faqat to‘qima ism, telefon va yozuvdan foydalaning. Kiritilgan ma’lumotlar murojaatga javob tayyorlash uchun saqlanadi va vakolatli xodimlarga ko‘rinadi.</p>
+            </details>
+            <label className="check-label"><input type="checkbox" checked={accepted} disabled={busy}
+              onChange={(event) => setAccepted(event.target.checked)} required /> Maxfiylik shartlariga roziman</label>
+            {error && <Feedback>{error}</Feedback>}
+            {busy && <div className="upload-progress">
+              <progress value={progress} max={100} aria-label="Yuklash jarayoni" />
+              <span aria-live="polite">{progress === 100 ? 'Yuklandi. Server tasdig‘i kutilmoqda…' : 'Fayl yuborilmoqda…'}</span>
+              {progress !== 100 && <span aria-hidden="true">{progress}%</span>}
+            </div>}
+            <button className="button primary full" disabled={busy || !accepted}><Send size={19} aria-hidden="true" />
+              {busy ? 'Yuborilmoqda…' : error ? 'Qayta yuborish' : 'Murojaatni yuborish'}</button>
+          </form>
+        </>}
+        {warning && <Feedback>Faolsizlik sababli ma’lumotlar 15 soniyada tozalanadi. Davom etish uchun ekranga teging yoki tugma bosing.</Feedback>}
+      </section>
+    </div>
   </div>
 }

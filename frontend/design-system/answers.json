@@ -1,0 +1,13 @@
+{
+ "context":{"product":"existing","users":"Citizens submitting or tracking audio and video, staff handling appeals and administration","devices":["phone","tablet","desktop"],"mood":{"tone":"calm","manner":"friendly","density":"balanced"}},
+ "colour":{"primary":"#2456d9","secondary":"#087e85","secondaryUse":["decoration","badges"],"neutral":"tinted","dark":"none","primaryOn":{"fill":true,"text":true,"links":true,"selected":true}},
+ "type":{"text":"system-ui, -apple-system, 'Segoe UI', sans-serif","specialLetters":"Oʻ Gʻ o‘ g‘ ʼ ’","base":16,"ratio":1.2,"weights":[400,700],"tabular":true},
+ "shape":{"control":12,"card":16,"dialog":20,"badge":"pill","depth":"both"},
+ "space":{"step":4,"control":48,"controlCompact":40,"row":64,"contentMax":1200},
+ "layout":{"nav":"top","phoneNav":"top","detail":"page","breakpoints":{"phone":0,"tablet":768,"desktop":1100}},
+ "components":{"date":"native","focus":{"width":3},"selected":"mark"},
+ "icons":{"set":"Lucide","stroke":2},
+ "text":{"locale":"uz-Latn-UZ","currency":"UZS","dateStyle":"numeric","dateSeparator":".","voice":"Plain Uzbek Latin, direct verbs"},
+ "library":"none",
+ "reasons":{"layout.nav":"At most four sections. Keep room for recipients, dates and status in the queue.","colour.primary":"Reserve green for successful outcomes and keep citizen and staff actions consistent.","type.text":"Reuse installed system fonts for offline kiosks and Uzbek copy.","colour.dark":"Keep the existing single light theme."}
+}

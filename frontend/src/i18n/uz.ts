@@ -40,6 +40,6 @@ export const networkError = 'Ulanishda muammo yuz berdi. Internetni tekshirib, q
 export const triage = 'Bilmayman / hokimlik tekshirsin'
 export const pendingRecipient = 'Hokimlik saralashi'
 const dates = new Intl.DateTimeFormat('uz-Latn', {
-  dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tashkent',
+  day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Tashkent',
 })
 export const formatDate = (value?: string | null) => value ? dates.format(new Date(value)) : '—'

@@ -11,8 +11,9 @@ async function signIn(page: Page, login: string) {
   await page.getByLabel('Login').fill(login)
   await page.getByLabel('Parol', { exact: true }).fill(password!)
   await page.getByRole('button', { name: 'Kirish', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Umumiy ko‘rinish' })).toBeVisible({ timeout: 15_000 })
-  await expect(page.getByRole('heading', { name: 'Jami', exact: true })).toBeVisible()
+  const heading = login.startsWith('water.employee') ? 'Menga biriktirilgan murojaatlar' : 'Umumiy ko‘rinish'
+  await expect(page.getByRole('heading', { name: heading })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('heading', { name: 'Jami murojaatlar', exact: true })).toBeVisible()
 }
 
 async function enterCitizen(page: Page, recipient: string) {
@@ -286,7 +287,7 @@ test('global administrator manages recipients, staff activation and password res
     await managed.getByLabel('Login', { exact: true }).fill(login)
     await managed.getByLabel('Parol', { exact: true }).fill(reset)
     await managed.getByRole('button', { name: 'Kirish', exact: true }).click()
-    await expect(managed.getByRole('heading', { name: 'Umumiy ko‘rinish' })).toBeVisible()
+    await expect(managed.getByRole('heading', { name: 'Menga biriktirilgan murojaatlar' })).toBeVisible()
     await row.getByRole('button', { name: /hisobini tahrirlash/ }).click()
     await page.getByLabel('Hisob faol').uncheck()
     await page.getByRole('button', { name: 'Saqlash', exact: true }).click()
@@ -295,4 +296,55 @@ test('global administrator manages recipients, staff activation and password res
   } finally {
     await accountContext.close()
   }
+})
+
+test('mobile filters validate dates, apply a media filter and reset the queue', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await signIn(page, 'hokim.operator')
+  await page.getByRole('button', { name: 'Filtrlar' }).click()
+  await page.getByLabel('Boshlanish sanasi').fill('2026-12-20')
+  await page.getByLabel('Tugash sanasi').fill('2026-12-19')
+  await page.getByRole('button', { name: 'Izlash' }).click()
+  await expect(page.getByRole('alert')).toContainText('Tugash sanasi')
+  await page.getByLabel('Boshlanish sanasi').clear()
+  await page.getByLabel('Tugash sanasi').clear()
+  await page.getByLabel('Yozuv turi').selectOption('Video')
+  await page.getByRole('button', { name: 'Izlash' }).click()
+  await expect(page).toHaveURL(/mediaType=Video/)
+  await expect(page.locator('.appeal-kind').first()).toHaveText('Video')
+  await page.getByRole('button', { name: 'Tozalash' }).click()
+  await expect(page).toHaveURL(/staff\/dashboard$/)
+  await expect(page.getByLabel('Yozuv turi')).toBeHidden()
+})
+
+test('phone navigation preserves filtered queues and restores focus after editing', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await signIn(page, 'superadmin.demo')
+  const menu = page.getByRole('button', { name: 'Menyu' })
+  await menu.click()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeFocused()
+  await page.getByRole('button', { name: 'Tashkilotlar bo‘yicha' }).click()
+  await expect(page.getByRole('meter').first()).toBeVisible()
+
+  await menu.click()
+  await page.getByRole('link', { name: 'Murojaatlar', exact: true }).click()
+  await page.getByLabel('Qidiruv').fill('Namuna')
+  await page.getByRole('button', { name: 'Izlash' }).click()
+  await expect(page).toHaveURL(/search=Namuna/)
+  await page.getByRole('link', { name: /Namuna/ }).first().click()
+  await page.getByRole('link', { name: 'Murojaatlar', exact: true }).click()
+  await expect(page.getByLabel('Qidiruv')).toHaveValue('Namuna')
+
+  await menu.click()
+  await page.getByRole('link', { name: 'Xodimlar', exact: true }).click()
+  await page.getByLabel('Qidiruv').fill('water.employee2')
+  const edit = page.getByRole('button', { name: /hisobini tahrirlash/ })
+  await expect(edit).toHaveCount(1)
+  await edit.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(edit).toBeFocused()
+  await expect(page.getByLabel('Qidiruv')).toHaveValue('water.employee2')
 })
