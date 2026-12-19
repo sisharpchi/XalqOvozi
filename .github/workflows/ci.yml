@@ -1,0 +1,77 @@
+name: Verify XalqOvozi
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-service-only
+          POSTGRES_DB: demo
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci -d demo"
+          --health-interval 3s --health-timeout 3s --health-retries 15
+    env:
+      XALQ_TEST_DATABASE: Host=localhost;Database=postgres;Username=ci;Password=ci-service-only
+      ConnectionStrings__Database: Host=localhost;Database=demo;Username=ci;Password=ci-service-only
+      Portal__DemoEnabled: "true"
+      ASPNETCORE_ENVIRONMENT: Development
+      AllowLocalHttp: "true"
+      ASPNETCORE_URLS: http://localhost:5080
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install local media tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Verify backend
+        run: |
+          dotnet restore XalqOvozi.sln --locked-mode
+          dotnet format XalqOvozi.sln --verify-no-changes --no-restore
+          dotnet build XalqOvozi.sln -c Release --no-restore
+          dotnet test XalqOvozi.sln -c Release --no-build
+      - name: Verify frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm run test -- --run
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Prepare the demo
+        run: |
+          password="CI-Xalq-$(openssl rand -hex 16)!a1"
+          echo "::add-mask::$password"
+          echo "E2E_PASSWORD=$password" >> "$GITHUB_ENV"
+          DemoSeedPassword="$password" dotnet backend/src/XalqOvozi.Api/bin/Release/net10.0/XalqOvozi.Api.dll --seed-demo --contentRoot "$PWD/backend/src/XalqOvozi.Api"
+          nohup dotnet backend/src/XalqOvozi.Api/bin/Release/net10.0/XalqOvozi.Api.dll --contentRoot "$PWD/backend/src/XalqOvozi.Api" --webroot "$PWD/frontend/dist" > /tmp/xalqovozi.log 2>&1 &
+          curl --retry 10 --retry-all-errors --fail --silent --show-error http://localhost:5080/health/ready
+      - name: Verify browser workflows
+        working-directory: frontend
+        env:
+          E2E_BASE_URL: http://localhost:5080
+        run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failure-evidence
+          path: frontend/test-results
+          retention-days: 5
